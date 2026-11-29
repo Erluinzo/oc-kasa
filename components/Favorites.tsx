@@ -7,6 +7,8 @@ const listeners = new Set<() => void>();
 
 type FavoritesValue = {
   favorites: string[];
+  //false while the page is drawn on the server (no localStorage there)
+  loaded: boolean;
   toggleFavorite: (id: string) => void;
 };
 
@@ -33,9 +35,9 @@ function getSnapshot() {
   }
 }
 
-//the server has no localStorage: the page is first drawn with no favorite
+//the server has no localStorage: null = not read yet (the hearts start grey)
 function getServerSnapshot() {
-  return "[]";
+  return null;
 }
 
 function parse(saved: string): string[] {
@@ -54,7 +56,8 @@ function parse(saved: string): string[] {
  * with every component of the site (React Context).
  */
 export function FavoritesProvider({ children }: { children: ReactNode }) {
-  const favorites = parse(useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot));
+  const saved = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+  const favorites = saved === null ? [] : parse(saved);
 
   function toggleFavorite(id: string) {
     const next = favorites.includes(id) ? favorites.filter((f) => f !== id) : [...favorites, id];
@@ -66,11 +69,11 @@ export function FavoritesProvider({ children }: { children: ReactNode }) {
     listeners.forEach((listener) => listener());
   }
 
-  return <FavoritesContext value={{ favorites, toggleFavorite }}>{children}</FavoritesContext>;
+  return <FavoritesContext value={{ favorites, loaded: saved !== null, toggleFavorite }}>{children}</FavoritesContext>;
 }
 
 /**
- * Gives the favorite ids and the function to add or remove one.
+ * Gives the favorite ids, if they are read yet, and the function to add or remove one.
  * Only works inside FavoritesProvider.
  */
 export function useFavorites() {

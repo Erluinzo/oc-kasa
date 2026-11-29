@@ -4,12 +4,13 @@ import styles from "./PropertyList.module.css";
 
 /**
  * Grid of property cards: 3 columns on a large screen, 1 on a phone.
+ * eager: the list is at the top of the page, so the first row of photos loads at once.
  */
-export default function PropertyList({ properties }: { properties: Property[] }) {
+export default function PropertyList({ properties, eager }: { properties: Property[]; eager?: boolean }) {
   return (
     <ul className={styles.list}>
-      {properties.map((property) => (
-        <PropertyCard key={property.id} property={property} />
+      {properties.map((property, index) => (
+        <PropertyCard key={property.id} property={property} eager={eager && index < 3} />
       ))}
     </ul>
   );

@@ -1,0 +1,50 @@
+/* Figma desktop: title block 71px under the menu, cards 71px under it */
+.main {
+  width: 100%;
+  max-width: 1163px;
+  margin: 71px auto 0;
+  padding: 0 24px 71px;
+  display: flex;
+  flex-direction: column;
+  gap: 71px;
+}
+
+.intro {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+}
+
+.title {
+  color: var(--main-red);
+  font-size: 32px;
+  font-weight: 700;
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  color: var(--grey-dark);
+  text-align: center;
+}
+
+/* Figma mobile: 40px gaps, the text is not cut after the first sentence */
+@media (width < 900px) {
+  .main {
+    margin-top: 40px;
+    padding: 0 16px 40px;
+    gap: 40px;
+  }
+
+  .intro {
+    gap: 16px;
+  }
+
+  .break {
+    display: none;
+  }
+}

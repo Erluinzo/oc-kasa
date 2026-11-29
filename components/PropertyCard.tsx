@@ -8,12 +8,19 @@ import styles from "./PropertyCard.module.css";
  * One property on a list (Figma "Card propriété"): photo, heart, title, place and price.
  * The title link covers the whole card, so the heart can stay a separate button
  * (a button inside a link is not valid HTML).
+ * eager: load the photo at once (card at the top of the page), not when it gets near the screen.
  */
-export default function PropertyCard({ property }: { property: Property }) {
+export default function PropertyCard({ property, eager }: { property: Property; eager?: boolean }) {
   return (
     <li className={styles.card}>
       <div className={styles.photo}>
-        <Image src={property.cover} alt={property.title} fill sizes="355px" />
+        <Image
+          src={property.cover}
+          alt={property.title}
+          fill
+          sizes="355px"
+          loading={eager ? "eager" : undefined}
+        />
       </div>
       <FavoriteButton id={property.id} title={property.title} />
       <div className={styles.details}>
