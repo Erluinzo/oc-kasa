@@ -1,0 +1,114 @@
+/* Figma desktop: blocks 40px apart, 1115px wide, in the middle */
+.main {
+  width: 100%;
+  max-width: 1163px;
+  margin: 40px auto 0;
+  padding: 0 24px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+}
+
+.top {
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+}
+
+.intro {
+  max-width: 742px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-align: center;
+}
+
+/* Figma: one empty line between the two sentences */
+.intro p + p {
+  margin-top: 12px;
+}
+
+.title {
+  color: var(--main-red);
+  font-size: 32px;
+  font-weight: 700;
+}
+
+.photo {
+  position: relative;
+  height: 458px;
+  overflow: hidden;
+  border-radius: 20px;
+}
+
+.photo img {
+  object-fit: cover;
+}
+
+/* text on the left, centered in height next to the photo; the photo on the right */
+.mission {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 494px;
+  grid-template-rows: 1fr auto auto 1fr;
+  grid-template-areas:
+    ". side"
+    "goals side"
+    "quote side"
+    ". side";
+  gap: 16px;
+}
+
+.goals {
+  grid-area: goals;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.side {
+  grid-area: side;
+}
+
+.subtitle {
+  color: var(--main-red);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+/* Figma: numbers 1. 2. 3. and one empty line between the items */
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding-left: 21px;
+  list-style: decimal;
+}
+
+.quote {
+  grid-area: quote;
+  color: var(--main-red);
+  font-size: 18px;
+  font-weight: 500;
+}
+
+/* Figma mobile: one column, mission, photo, then the sentence */
+@media (width < 900px) {
+  .main {
+    padding: 0 16px 80px;
+    gap: 51px;
+  }
+
+  .top {
+    padding: 0 8px;
+  }
+
+  .mission {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    grid-template-areas:
+      "goals"
+      "side"
+      "quote";
+  }
+}
