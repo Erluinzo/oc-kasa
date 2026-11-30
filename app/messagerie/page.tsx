@@ -11,9 +11,8 @@ import { formatDay, formatListDate, formatTime } from "./dates";
 import styles from "./messages.module.css";
 
 export const metadata: Metadata = {
+  //no "noindex" needed: robots are never logged in, they are sent to the login page
   title: "Messagerie | Kasa",
-  //private page: search engines must not list it
-  robots: { index: false },
 };
 
 /**

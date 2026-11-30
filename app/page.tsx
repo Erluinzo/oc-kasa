@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import Image from "next/image";
+import { getImageProps } from "next/image";
 import PropertyList, { PropertyListSkeleton } from "@/components/PropertyList";
 import { getProperties } from "@/lib/api";
 import { SITE_URL } from "@/lib/site";
 import hero from "@/public/hero.jpg";
+import heroMobile from "@/public/hero-mobile.jpg";
 import styles from "./home.module.css";
 
 /**
@@ -22,6 +23,13 @@ export const metadata: Metadata = {
 };
 
 export default function Home() {
+  //the frame shows only the middle band of the photo: each screen gets a file cut to what it shows
+  //(phones: 471x458, bigger screens: 1117x458), so a phone downloads much less.
+  //fetchPriority high + no lazy loading: it is the largest image of the page (LCP)
+  const common = { alt: "", fetchPriority: "high", loading: "eager" } as const;
+  const mobile = getImageProps({ ...common, src: heroMobile, width: 471, height: 458, sizes: "471px" });
+  const large = getImageProps({ ...common, src: hero, width: 1117, height: 458, sizes: "1117px" });
+
   return (
     <main className={styles.main}>
       <section className={styles.hero}>
@@ -34,8 +42,17 @@ export default function Home() {
           soin par nos hôtes.
         </p>
         <div className={styles.photo}>
-          {/* decorative photo: empty alt. preload: it is the largest image of the page (LCP) */}
-          <Image src={hero} alt="" width={1117} height={894} sizes="1117px" preload />
+          {/* decorative photo: empty alt */}
+          <picture>
+            <source
+              media="(width < 520px)"
+              srcSet={mobile.props.srcSet}
+              sizes="471px"
+              width={471}
+              height={458}
+            />
+            <img {...large.props} alt="" />
+          </picture>
         </div>
       </section>
 

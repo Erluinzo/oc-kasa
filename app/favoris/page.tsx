@@ -6,8 +6,6 @@ import styles from "./favorites.module.css";
 export const metadata: Metadata = {
   title: "Vos favoris | Kasa",
   description: "Les logements que vous avez aimés sur Kasa.",
-  //the list is kept in each visitor's browser: nothing useful for search engines
-  robots: { index: false },
 };
 
 /**

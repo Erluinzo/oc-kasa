@@ -33,7 +33,7 @@
   }
 }
 
-/* rounded frame 458px high. The photo keeps the Figma size (1117x894) and stays centered:
+/* rounded frame 458px high. The photo keeps the Figma scale and stays centered:
    on a phone the frame shows the middle of the same photo, like in Figma */
 .photo {
   position: relative;
