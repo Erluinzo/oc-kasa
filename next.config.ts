@@ -3,6 +3,8 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   //sub-folder of the site, for example BASE_PATH=/kasa when it is online at nx-lab.com/kasa
   basePath: process.env.BASE_PATH,
+  //public address without the sub-folder, for example SITE_URL=https://nx-lab.com (written into the build)
+  env: { SITE_URL: process.env.SITE_URL ?? "http://localhost:3000" },
   images: {
     //property photos come from the OpenClassrooms S3 bucket (URLs given by the API)
     remotePatterns: [

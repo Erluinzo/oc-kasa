@@ -2,12 +2,14 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import house from "@/public/about-1.jpg";
 import chalet from "@/public/about-2.jpg";
+import { SITE_URL } from "@/lib/site";
 import styles from "./about.module.css";
 
 export const metadata: Metadata = {
   title: "À propos | Kasa",
   description:
     "Kasa met en relation des voyageurs en quête d’authenticité avec des hôtes passionnés. Découvrez notre mission.",
+  alternates: { canonical: `${SITE_URL}/a-propos` },
 };
 
 /**

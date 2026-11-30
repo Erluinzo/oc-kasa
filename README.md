@@ -36,6 +36,13 @@ The API address is `http://localhost:4000` by default. To use another one, set `
 API_URL=http://localhost:4000
 ```
 
+For the online version, give the public address at build time. It is used for the complete links of the sitemap (`/sitemap.xml`) and the meta tags. `BASE_PATH` is only needed when the site is in a sub-folder, and it is needed at build and at start:
+
+```bash
+SITE_URL=https://example.com BASE_PATH=/kasa npm run build
+BASE_PATH=/kasa npm start
+```
+
 ## Tests
 
 Unit tests use Vitest and Testing Library. Each test file sits next to its component: `components/Carousel.test.tsx` (photo carousel) and `components/Favorites.test.tsx` (favorites saved in localStorage).

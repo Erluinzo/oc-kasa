@@ -7,18 +7,29 @@ import button from "@/components/Button.module.css";
 import Carousel from "@/components/Carousel";
 import Collapse from "@/components/Collapse";
 import { getPropertyBySlug } from "@/lib/api";
+import { SITE_URL, openGraph } from "@/lib/site";
 import styles from "./property.module.css";
 
 export async function generateMetadata({ params }: PageProps<"/logement/[slug]">): Promise<Metadata> {
   const property = await getPropertyBySlug((await params).slug);
   //unknown slug: the 404 page gives its own title
   if (!property) return {};
-  return { title: `${property.title} | Kasa`, description: property.description };
+  const title = `${property.title} | Kasa`;
+  const url = `${SITE_URL}/logement/${property.slug}`;
+  return {
+    title,
+    description: property.description,
+    alternates: { canonical: url },
+    //preview when the link is shared (social networks, messaging apps)
+    openGraph: { ...openGraph, title, description: property.description, url, images: [property.cover] },
+  };
 }
 
 /**
  * Page of one property (Figma "Page logement"): photos, details and host.
  * The address uses the slug ("/logement/appartement-cosy"), easier to read than the id.
+ * Schema.org microdata (itemScope, itemProp) tells search engines what each text is:
+ * a vacation rental with its name, place, price, photos and equipments.
  */
 export default async function PropertyPage({ params }: PageProps<"/logement/[slug]">) {
   const property = await getPropertyBySlug((await params).slug);
@@ -34,7 +45,11 @@ export default async function PropertyPage({ params }: PageProps<"/logement/[slu
         </Link>
       </div>
 
-      <div className={styles.layout}>
+      <div className={styles.layout} itemScope itemType="https://schema.org/VacationRental">
+        <link itemProp="url" href={`${SITE_URL}/logement/${property.slug}`} />
+        {property.pictures.map((picture) => (
+          <link key={picture} itemProp="image" href={picture} />
+        ))}
         <div className={styles.gallery}>
           {/* no photo list: the cover photo is shown instead */}
           <Carousel
@@ -46,23 +61,39 @@ export default async function PropertyPage({ params }: PageProps<"/logement/[slu
         <section className={styles.info}>
           <div className={styles.intro}>
             <div className={styles.heading}>
-              <h1 className={styles.title}>{property.title}</h1>
-              <p className={styles.location}>
+              <h1 className={styles.title} itemProp="name">
+                {property.title}
+              </h1>
+              <p className={styles.location} itemProp="address">
                 <LocationIcon />
                 {property.location}
               </p>
               {/* not in Figma, but the backlog asks for the price on this page */}
-              <p className={styles.price}>
+              <p
+                className={styles.price}
+                itemProp="makesOffer"
+                itemScope
+                itemType="https://schema.org/Offer"
+              >
+                <meta itemProp="price" content={String(property.price_per_night)} />
+                <meta itemProp="priceCurrency" content="EUR" />
                 <span className={styles.amount}>{property.price_per_night}€</span> par nuit
               </p>
             </div>
-            <p>{property.description}</p>
+            <p itemProp="description">{property.description}</p>
           </div>
           <Collapse title="Équipements">
             <ul className={styles.equipments}>
               {property.equipments.map((item) => (
-                <li key={item} className={styles.tag}>
-                  {item}
+                <li
+                  key={item}
+                  className={styles.tag}
+                  itemProp="amenityFeature"
+                  itemScope
+                  itemType="https://schema.org/LocationFeatureSpecification"
+                >
+                  <span itemProp="name">{item}</span>
+                  <meta itemProp="value" content="true" />
                 </li>
               ))}
             </ul>

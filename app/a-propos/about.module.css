@@ -95,7 +95,8 @@
 /* Figma mobile: one column, mission, photo, then the sentence */
 @media (width < 900px) {
   .main {
-    padding: 0 16px 80px;
+    /* Figma: 80px under the text, then 40px before the footer */
+    padding: 0 16px 120px;
     gap: 51px;
   }
 

@@ -1,7 +1,9 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import Image from "next/image";
 import PropertyList, { PropertyListSkeleton } from "@/components/PropertyList";
 import { getProperties } from "@/lib/api";
+import { SITE_URL } from "@/lib/site";
 import hero from "@/public/hero.jpg";
 import styles from "./home.module.css";
 
@@ -13,6 +15,11 @@ async function Properties() {
   const properties = await getProperties();
   return <PropertyList properties={properties} />;
 }
+
+export const metadata: Metadata = {
+  //the one address search engines should keep for this page (without "?..." or a last "/")
+  alternates: { canonical: SITE_URL },
+};
 
 export default function Home() {
   return (
