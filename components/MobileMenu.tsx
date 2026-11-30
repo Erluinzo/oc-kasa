@@ -3,6 +3,7 @@
 import { useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { logOut } from "@/app/actions";
 import { CloseIcon, MenuIcon } from "@/components/Icons";
 import button from "./Button.module.css";
 import picto from "@/public/logo-picto.svg";
@@ -20,13 +21,14 @@ const LINKS = [
  * Client component: it opens and closes the menu.
  * A native modal <dialog> keeps the focus inside, closes with Escape
  * and gives the focus back to the menu button.
+ * loggedIn: adds the "Se déconnecter" line.
  */
-export default function MobileMenu() {
+export default function MobileMenu({ loggedIn }: { loggedIn: boolean }) {
   const dialog = useRef<HTMLDialogElement>(null);
 
-  //a link click changes the page without reloading it, so the menu must be closed by hand
+  //a link (or logout) click changes the page without reloading it, so the menu must be closed by hand
   function closeOnLink(event: React.MouseEvent) {
-    if ((event.target as HTMLElement).closest("a")) dialog.current?.close();
+    if ((event.target as HTMLElement).closest("a, button[type=submit]")) dialog.current?.close();
   }
 
   return (
@@ -64,6 +66,15 @@ export default function MobileMenu() {
                 </Link>
               </li>
             ))}
+            {loggedIn && (
+              <li>
+                <form action={logOut}>
+                  <button type="submit" className={`${styles.link} ${styles.logout}`}>
+                    Se déconnecter
+                  </button>
+                </form>
+              </li>
+            )}
           </ul>
         </nav>
         <Link href="/ajouter-logement" className={`${button.button} ${styles.add}`}>

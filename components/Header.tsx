@@ -1,7 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
-import { HeartIcon, MessageIcon } from "@/components/Icons";
+import { logOut } from "@/app/actions";
+import { HeartIcon, LogoutIcon, MessageIcon } from "@/components/Icons";
 import MobileMenu from "@/components/MobileMenu";
+import { getToken } from "@/lib/session";
 import logo from "@/public/logo.svg";
 import picto from "@/public/logo-picto.svg";
 import styles from "./Header.module.css";
@@ -10,8 +12,11 @@ import styles from "./Header.module.css";
  * Site header (Figma "Menu"): links, logo and favorites / messages icons,
  * or on small screens the small logo and the menu button.
  * Server component: only the mobile menu inside it runs in the browser.
+ * A logged-in user also gets the logout button (not in Figma).
  */
-export default function Header() {
+export default async function Header() {
+  const loggedIn = (await getToken()) !== null;
+
   return (
     <header className={styles.header}>
       <nav className={styles.nav} aria-label="Navigation principale">
@@ -49,6 +54,22 @@ export default function Header() {
             <Link href="/messagerie" className={styles.icon} aria-label="Messagerie">
               <MessageIcon />
             </Link>
+            {/* an icon like its neighbours: the words "Se déconnecter" do not fit in the Figma menu */}
+            {loggedIn && (
+              <>
+                <span className={styles.separator} aria-hidden="true" />
+                <form action={logOut} className={styles.logout}>
+                  <button
+                    type="submit"
+                    className={styles.icon}
+                    aria-label="Se déconnecter"
+                    title="Se déconnecter"
+                  >
+                    <LogoutIcon />
+                  </button>
+                </form>
+              </>
+            )}
           </li>
         </ul>
       </nav>
@@ -56,7 +77,7 @@ export default function Header() {
         <Link href="/" className={styles.logo}>
           <Image src={picto} alt="Kasa, accueil" width={46} height={53} />
         </Link>
-        <MobileMenu />
+        <MobileMenu loggedIn={loggedIn} />
       </div>
     </header>
   );

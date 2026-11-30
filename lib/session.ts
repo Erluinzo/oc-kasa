@@ -16,6 +16,13 @@ export async function saveToken(token: string) {
 }
 
 /**
+ * Removes the login cookie (logout). Same path as when it was saved, or the browser keeps it.
+ */
+export async function deleteToken() {
+  (await cookies()).delete({ name: "token", path: process.env.BASE_PATH || "/" });
+}
+
+/**
  * Gives the login token saved in the cookie, or null when the user is not logged in.
  */
 export async function getToken() {

@@ -76,6 +76,17 @@
   color: var(--main-red);
 }
 
+/* a button that looks like the links above */
+.logout {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 24px;
+  cursor: pointer;
+}
+
 .add {
   width: 200px;
 }

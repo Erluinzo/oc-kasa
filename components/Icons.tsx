@@ -80,6 +80,25 @@ export function MessageIcon() {
 }
 
 /**
+ * Door with an arrow going out, for "Se déconnecter".
+ * Not in Figma: same size and line width as the other icons.
+ */
+export function LogoutIcon() {
+  return (
+    <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+      <path
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="0.7"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="M7 3.5H4.2a.7.7 0 0 0-.7.7v7.6a.7.7 0 0 0 .7.7H7M6.5 8h6M10.5 6l2 2-2 2"
+      />
+    </svg>
+  );
+}
+
+/**
  * Left arrow (Figma "Icones / back").
  */
 export function BackIcon() {

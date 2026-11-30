@@ -70,6 +70,19 @@
   display: flex;
 }
 
+.logout {
+  display: flex;
+}
+
+/* the logout button looks like the icon links */
+.logout button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
 .icon:hover {
   color: var(--dark-orange);
 }
