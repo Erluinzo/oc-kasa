@@ -1,0 +1,77 @@
+import button from "@/components/Button.module.css";
+import styles from "./add.module.css";
+
+/**
+ * Form to add a property: title and "Ajouter" button, then one white card per group of fields.
+ */
+export default function AddPropertyForm() {
+  return (
+    <form className={styles.form}>
+      <div className={styles.top}>
+        <h1 className={styles.title}>Ajouter une propriété</h1>
+        <button type="submit" className={`${button.button} ${styles.submit}`}>
+          Ajouter
+        </button>
+      </div>
+
+      <div className={styles.cards}>
+        <div className={`${styles.card} ${styles.big}`}>
+          <div className={styles.field}>
+            <label htmlFor="title" className={styles.label}>
+              Titre de la propriété
+            </label>
+            <input
+              id="title"
+              name="title"
+              className={styles.input}
+              placeholder="Ex : Appartement cosy au coeur de paris"
+              maxLength={100}
+              required
+            />
+          </div>
+          <div className={styles.field}>
+            <label htmlFor="description" className={styles.label}>
+              Description
+            </label>
+            <textarea
+              id="description"
+              name="description"
+              className={`${styles.input} ${styles.textarea}`}
+              placeholder="Décrivez votre propriété en détail..."
+              maxLength={2000}
+              required
+            />
+          </div>
+          <div className={styles.field}>
+            <label htmlFor="postal-code" className={styles.label}>
+              Code postal
+            </label>
+            <input
+              id="postal-code"
+              name="postalCode"
+              className={styles.input}
+              inputMode="numeric"
+              autoComplete="postal-code"
+              pattern="[0-9]{5}"
+              maxLength={5}
+              required
+            />
+          </div>
+          <div className={styles.field}>
+            <label htmlFor="location" className={styles.label}>
+              Localisation
+            </label>
+            <input
+              id="location"
+              name="location"
+              className={styles.input}
+              autoComplete="address-level2"
+              maxLength={100}
+              required
+            />
+          </div>
+        </div>
+      </div>
+    </form>
+  );
+}

@@ -1,0 +1,130 @@
+/* Figma "Page Ajout propriété": content 1168px wide, 40px under the menu and above the footer */
+.main {
+  width: 100%;
+  max-width: 1216px;
+  margin: 40px auto;
+  padding: 0 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 40px;
+}
+
+/* "Retour aux annonces" on mobile, "Retour" on desktop (Figma) */
+.long {
+  display: none;
+}
+
+.form {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+}
+
+.top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.title {
+  color: #000000;
+  font-size: 24px;
+  font-weight: 500;
+}
+
+/* Figma: fixed width, text centered */
+.submit {
+  width: 96px;
+}
+
+/* 2 columns of cards on desktop, 1 on mobile */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 576px));
+  justify-content: center;
+  align-items: start;
+  gap: 40px 16px;
+}
+
+/* Figma sizes include the 1px border: padding 48 → 47, 80 → 79 */
+.card {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 47px 79px;
+  border: 1px solid var(--grey-light);
+  border-radius: 10px;
+  background: var(--white);
+}
+
+.big {
+  padding: 79px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.label {
+  font-weight: 500;
+}
+
+.input {
+  height: 40px;
+  padding: 0 10px;
+  border: 1px solid var(--grey-light);
+  border-radius: 4px;
+  background: var(--white);
+  color: var(--black);
+  font: inherit;
+  font-size: 12px;
+}
+
+.input::placeholder {
+  color: var(--grey-dark);
+  opacity: 1;
+}
+
+.textarea {
+  height: 120px;
+  min-height: 40px;
+  padding: 10px;
+  resize: vertical;
+}
+
+/* Figma mobile: one column 358px wide, cards padding 16 */
+@media (width < 900px) {
+  .main {
+    margin: 10px auto;
+    padding: 16px 16px 0;
+    gap: 26px;
+  }
+
+  .long {
+    display: inline;
+  }
+
+  .form {
+    gap: 16px;
+  }
+
+  .title {
+    font-size: 18px;
+  }
+
+  .cards {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .card,
+  .big {
+    padding: 15px;
+  }
+}
