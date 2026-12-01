@@ -1,4 +1,5 @@
 import button from "@/components/Button.module.css";
+import Categories from "./Categories";
 import styles from "./add.module.css";
 
 //Figma order: the first 12 in the left column, the next 12 in the right one
@@ -120,6 +121,8 @@ export default function AddPropertyForm() {
             </div>
           </fieldset>
         </div>
+
+        <Categories />
       </div>
     </form>
   );

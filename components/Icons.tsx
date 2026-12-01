@@ -141,3 +141,29 @@ export function StarIcon() {
     </svg>
   );
 }
+
+/**
+ * Plus sign of the red "+" buttons (Figma "call to action" icon only, add property form).
+ */
+export function PlusIcon() {
+  return (
+    <svg viewBox="0 0 18.5 18.5" width="18.5" height="18.5" aria-hidden="true">
+      <path d="M9.25 2.9v12.7M2.9 9.25h12.7" stroke="currentColor" strokeWidth="1.156" />
+    </svg>
+  );
+}
+
+/**
+ * Small cross of a tag that can be removed (Figma "Tag / delete tag").
+ */
+export function RemoveIcon() {
+  return (
+    <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+      <path
+        transform="translate(3.496 3.496)"
+        fill="currentColor"
+        d="M0.179688 0.178711C0.417514 -0.0591155 0.803189 -0.0591155 1.04102 0.178711L4.50488 3.64258L7.96875 0.179688C8.20653 -0.058095 8.59224 -0.0580071 8.83008 0.179688C9.0679 0.417514 9.0679 0.803189 8.83008 1.04102L5.36621 4.50391L8.83008 7.96777C9.06778 8.20561 9.06786 8.59132 8.83008 8.8291C8.7105 8.94854 8.5541 9.00781 8.39941 9.00781C8.24331 9.00778 8.08831 8.9486 7.96875 8.8291L4.50488 5.36426L1.04004 8.8291C0.921893 8.9486 0.765471 9.00776 0.609375 9.00781C0.4533 9.00781 0.298287 8.94852 0.178711 8.8291C-0.0590856 8.5913 -0.0590259 8.20561 0.178711 7.96777L3.64355 4.50293L0.179688 1.03906C-0.0577916 0.801303 -0.0577883 0.416472 0.179688 0.178711Z"
+      />
+    </svg>
+  );
+}
