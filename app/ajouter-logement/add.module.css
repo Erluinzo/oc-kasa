@@ -65,6 +65,23 @@
   padding: 79px;
 }
 
+/* desktop places the cards; mobile shows them in the page order */
+@media (width >= 900px) {
+  .cards {
+    grid-template-areas:
+      "infos side"
+      "equipments categories";
+  }
+
+  .infos {
+    grid-area: infos;
+  }
+
+  .equipments {
+    grid-area: equipments;
+  }
+}
+
 .field {
   display: flex;
   flex-direction: column;
@@ -98,6 +115,50 @@
   resize: vertical;
 }
 
+/* fieldset without its own look: only groups the checkboxes for screen readers */
+.group {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.legend {
+  margin-bottom: 16px;
+  padding: 0;
+  font-weight: 500;
+}
+
+/* Figma: 2 columns of 12, the right one starts 170px before the end */
+.checks {
+  display: grid;
+  grid-template-columns: max-content minmax(max-content, 170px);
+  grid-template-rows: repeat(12, auto);
+  grid-auto-flow: column;
+  justify-content: space-between;
+  gap: 8px 0;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 10px;
+  color: var(--grey-dark);
+  font-size: 12px;
+  /* Figma rows are 25px high: 4 + 17 + 4 */
+  line-height: 17px;
+  cursor: pointer;
+}
+
+.check input {
+  width: 12px;
+  height: 12px;
+  margin: 0;
+  accent-color: var(--main-red);
+  cursor: pointer;
+}
+
 /* Figma mobile: one column 358px wide, cards padding 16 */
 @media (width < 900px) {
   .main {
@@ -126,5 +187,14 @@
   .card,
   .big {
     padding: 15px;
+  }
+}
+
+/* small phones: the 2 columns do not fit, one list */
+@media (width < 360px) {
+  .checks {
+    grid-template-columns: max-content;
+    grid-template-rows: none;
+    grid-auto-flow: row;
   }
 }

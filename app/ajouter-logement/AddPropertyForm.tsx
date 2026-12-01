@@ -1,6 +1,34 @@
 import button from "@/components/Button.module.css";
 import styles from "./add.module.css";
 
+//Figma order: the first 12 in the left column, the next 12 in the right one
+const EQUIPMENTS = [
+  "Micro-Ondes",
+  "Douche italienne",
+  "Frigo",
+  "WIFI",
+  "Parking",
+  "Sèche Cheveux",
+  "Machine à laver",
+  "Cuisine équipée",
+  "Télévision",
+  "Chambre Séparée",
+  "Climatisation",
+  "Frigo Américain",
+  "Clic-clac",
+  "Four",
+  "Rangements",
+  "Lit",
+  "Bouilloire",
+  "SDB",
+  "Toilettes sèches",
+  "Cintres",
+  "Baie vitrée",
+  "Hotte",
+  "Baignoire",
+  "Vue Parc",
+];
+
 /**
  * Form to add a property: title and "Ajouter" button, then one white card per group of fields.
  */
@@ -15,7 +43,7 @@ export default function AddPropertyForm() {
       </div>
 
       <div className={styles.cards}>
-        <div className={`${styles.card} ${styles.big}`}>
+        <div className={`${styles.card} ${styles.big} ${styles.infos}`}>
           <div className={styles.field}>
             <label htmlFor="title" className={styles.label}>
               Titre de la propriété
@@ -70,6 +98,27 @@ export default function AddPropertyForm() {
               required
             />
           </div>
+          {/* not in Figma: without a price the API puts 80 € */}
+          <div className={styles.field}>
+            <label htmlFor="price" className={styles.label}>
+              Prix par nuit (€)
+            </label>
+            <input id="price" name="price" type="number" className={styles.input} min={1} max={10000} step={1} required />
+          </div>
+        </div>
+
+        <div className={`${styles.card} ${styles.big} ${styles.equipments}`}>
+          <fieldset className={styles.group}>
+            <legend className={styles.legend}>Équipements</legend>
+            <div className={styles.checks}>
+              {EQUIPMENTS.map((name) => (
+                <label key={name} className={styles.check}>
+                  <input type="checkbox" name="equipments" value={name} />
+                  {name}
+                </label>
+              ))}
+            </div>
+          </fieldset>
         </div>
       </div>
     </form>
