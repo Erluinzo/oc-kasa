@@ -127,6 +127,12 @@
   opacity: 1;
 }
 
+/* not in Figma: after a refused sending, the wrong fields get a red border (the browser says why) */
+.input:user-invalid,
+.pick:has(input:user-invalid) .file {
+  border-color: var(--main-red);
+}
+
 .textarea {
   height: 120px;
   min-height: 40px;
