@@ -3,7 +3,8 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { BackIcon } from "@/components/Icons";
 import button from "@/components/Button.module.css";
-import { getToken } from "@/lib/session";
+import { getUser } from "@/lib/api";
+import { getToken, readToken } from "@/lib/session";
 import AddPropertyForm from "./AddPropertyForm";
 import styles from "./add.module.css";
 
@@ -16,7 +17,11 @@ export const metadata: Metadata = {
  * Add property page (Figma "Page Ajout propriété"). Logged-in users only.
  */
 export default async function AddPropertyPage() {
-  if (!(await getToken())) redirect("/connexion?next=/ajouter-logement");
+  const token = await getToken();
+  if (!token) redirect("/connexion?next=/ajouter-logement");
+  //the name inside the token is the one of the login day: the account has the last one
+  const user = await getUser(token, readToken(token).id);
+  if (!user) redirect("/connexion?next=/ajouter-logement");
 
   return (
     <main className={styles.main}>
@@ -24,7 +29,7 @@ export default async function AddPropertyPage() {
         <BackIcon />
         Retour<span className={styles.long}>&nbsp;aux annonces</span>
       </Link>
-      <AddPropertyForm />
+      <AddPropertyForm hostName={user.name} />
     </main>
   );
 }

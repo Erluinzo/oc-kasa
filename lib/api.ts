@@ -40,7 +40,19 @@ async function apiFetch<T>(path: string): Promise<T> {
   if (!res.ok) {
     throw new Error(`API error ${res.status} on ${path}`);
   }
-  return res.json();
+  return JSON.parse(await res.text(), withSiteFolder);
+}
+
+/**
+ * JSON.parse helper: photos added with the form come as "/uploads/<file>". The route
+ * app/uploads/[file] serves them inside the site folder: "/kasa/uploads/<file>" online.
+ * Message texts are left as they are.
+ */
+function withSiteFolder(key: string, value: unknown) {
+  if (typeof value === "string" && value.startsWith("/uploads/") && key !== "content") {
+    return (process.env.BASE_PATH ?? "") + value;
+  }
+  return value;
 }
 
 export type Conversation = {
@@ -59,14 +71,14 @@ export type Message = {
 
 /**
  * Calls an API route that needs the user to be logged in (token sent in the header).
- * With a body it is a POST (the body is sent as JSON), else a GET.
+ * With a body it is a POST (or the given method), else a GET. The body is sent as JSON.
  * @returns the JSON answer, or null when the API refuses the token (missing, wrong or too old)
  * Shows the 404 page when the API answers 404.
  * @throws Error when the API answers with another error
  */
-async function authFetch<T>(path: string, token: string, body?: object): Promise<T | null> {
+async function authFetch<T>(path: string, token: string, body?: object, method = body ? "POST" : "GET"): Promise<T | null> {
   const res = await fetch(API_URL + path, {
-    method: body ? "POST" : "GET",
+    method,
     cache: "no-store",
     headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
     body: body && JSON.stringify(body),
@@ -77,7 +89,7 @@ async function authFetch<T>(path: string, token: string, body?: object): Promise
   if (!res.ok) {
     throw new Error(`API error ${res.status} on ${path}`);
   }
-  return res.json();
+  return JSON.parse(await res.text(), withSiteFolder);
 }
 
 /**
@@ -171,4 +183,68 @@ export function getConversation(token: string, userId: number) {
  */
 export function sendMessage(token: string, userId: number, content: string) {
   return authFetch<Message>(`/api/messages/${userId}`, token, { content });
+}
+
+/**
+ * Gets a user (only the logged-in user, or any user for an admin).
+ * @returns the user, or null when the token is refused
+ */
+export function getUser(token: string, id: number) {
+  return authFetch<Host>(`/api/users/${id}`, token);
+}
+
+/**
+ * Changes the name and, if given, the picture of the logged-in user.
+ * @returns the changed user, or null when the token is refused
+ */
+export function updateUser(token: string, id: number, changes: { name: string; picture?: string }) {
+  return authFetch<Host>(`/api/users/${id}`, token, changes, "PATCH");
+}
+
+/**
+ * Sends an image to the API, which keeps it in its "uploads" folder.
+ * @returns its address as the API saves it ("/uploads/<file>"), or null when the token is refused
+ */
+export async function uploadImage(token: string, image: File) {
+  const body = new FormData();
+  body.append("file", image);
+  const res = await fetch(`${API_URL}/api/uploads/image`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}` },
+    body,
+  });
+  if (res.status === 401) return null;
+  if (!res.ok) {
+    throw new Error(`API error ${res.status} on /api/uploads/image`);
+  }
+  const data: { url: string } = await res.json();
+  return data.url;
+}
+
+export type NewProperty = {
+  title: string;
+  description: string;
+  cover: string;
+  location: string;
+  price_per_night: number;
+  host_id: number;
+  pictures: string[];
+  equipments: string[];
+  tags: string[];
+};
+
+/**
+ * Adds a property. The API makes its slug from the title ("appartement-cosy-2" if it is taken).
+ * @returns the new property, or null when the token is refused
+ */
+export function createProperty(token: string, property: NewProperty) {
+  return authFetch<PropertyDetail>("/api/properties", token, property);
+}
+
+/**
+ * Gets an image added with the form, from the API (the API is not public online).
+ * @param file file name, for example "1764612345-a1b2c3d4.jpg"
+ */
+export function getUpload(file: string) {
+  return fetch(`${API_URL}/uploads/${encodeURIComponent(file)}`, { cache: "no-store" });
 }

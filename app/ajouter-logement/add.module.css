@@ -40,6 +40,10 @@
   width: 96px;
 }
 
+.error {
+  color: var(--main-red);
+}
+
 /* 2 columns of cards on desktop, 1 on mobile */
 .cards {
   display: grid;
@@ -84,6 +88,17 @@
   .categories {
     grid-area: categories;
   }
+
+  .side {
+    grid-area: side;
+  }
+}
+
+/* photos card and host card, one under the other */
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
 }
 
 .field {
@@ -261,6 +276,29 @@
 
 .plus:hover {
   background: var(--dark-orange);
+}
+
+/* image row: the box shows the chosen file name */
+.pick {
+  cursor: pointer;
+}
+
+/* block, not flex: the "…" of a long name only works on a block */
+.file {
+  line-height: 38px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.pick:hover .plus {
+  background: var(--dark-orange);
+}
+
+/* the real file input is hidden: its focus ring goes on the "+" */
+.pick:has(input:focus-visible) .plus {
+  outline: 2px solid var(--main-red);
+  outline-offset: 2px;
 }
 
 /* red text button "+Ajouter …" */

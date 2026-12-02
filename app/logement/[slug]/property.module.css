@@ -73,6 +73,11 @@
   color: var(--grey-dark);
 }
 
+/* keeps the new lines written in the add property form */
+.description {
+  white-space: pre-line;
+}
+
 .amount {
   margin-right: 6px;
   color: var(--black);

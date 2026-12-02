@@ -21,7 +21,14 @@ export async function generateMetadata({ params }: PageProps<"/logement/[slug]">
     description: property.description,
     alternates: { canonical: url },
     //preview when the link is shared (social networks, messaging apps)
-    openGraph: { ...openGraph, title, description: property.description, url, images: [property.cover] },
+    openGraph: {
+      ...openGraph,
+      title,
+      description: property.description,
+      url,
+      //absolute address: a photo added with the form is "/kasa/uploads/<file>"
+      images: [new URL(property.cover, SITE_URL).href],
+    },
   };
 }
 
@@ -80,7 +87,9 @@ export default async function PropertyPage({ params }: PageProps<"/logement/[slu
                 <span className={styles.amount}>{property.price_per_night}€</span> par nuit
               </p>
             </div>
-            <p itemProp="description">{property.description}</p>
+            <p itemProp="description" className={styles.description}>
+              {property.description}
+            </p>
           </div>
           <Collapse title="Équipements">
             <ul className={styles.equipments}>
