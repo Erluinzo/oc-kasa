@@ -22,6 +22,9 @@ export const metadata: Metadata = {
   alternates: { canonical: SITE_URL },
 };
 
+/**
+ * Home page (Figma "Page d'accueil"): hero photo, then the list of properties.
+ */
 export default function Home() {
   //the frame shows only the middle band of the photo: each screen gets a file cut to what it shows
   //(phones: 471x458, bigger screens: 1117x458), so a phone downloads much less.

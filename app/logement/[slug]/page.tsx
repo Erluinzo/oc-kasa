@@ -10,6 +10,10 @@ import { getPropertyBySlug } from "@/lib/api";
 import { SITE_URL, openGraph } from "@/lib/site";
 import styles from "./property.module.css";
 
+/**
+ * Title, description, address and share preview of the property page, for search engines
+ * and social networks. Next calls it before the page.
+ */
 export async function generateMetadata({ params }: PageProps<"/logement/[slug]">): Promise<Metadata> {
   const property = await getPropertyBySlug((await params).slug);
   //unknown slug: the 404 page gives its own title

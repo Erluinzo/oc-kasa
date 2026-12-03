@@ -7,6 +7,9 @@ export const metadata: Metadata = {
   title: "Page introuvable | Kasa",
 };
 
+/**
+ * 404 page (Figma "404"): shown for an unknown address or property.
+ */
 export default function NotFound() {
   return (
     <main className={styles.main}>

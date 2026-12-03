@@ -66,6 +66,7 @@ export function FavoritesProvider({ children }: { children: ReactNode }) {
     } catch (err) {
       console.log(err);
     }
+    //the "storage" event only comes from other tabs: this tab must be told by hand
     listeners.forEach((listener) => listener());
   }
 

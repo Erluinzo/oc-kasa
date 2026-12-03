@@ -85,6 +85,7 @@ export default function Carousel({ pictures, title }: CarouselProps) {
 
       {count > 1 && (
         <ul className={styles.thumbs}>
+          {/* like Figma: the small photos are photos 2 to 5 (the first one is the big photo at the start) */}
           {pictures.slice(1, 5).map((src, i) => {
             const index = i + 1;
             return (

@@ -17,6 +17,9 @@ export const metadata: Metadata = {
   openGraph,
 };
 
+/**
+ * Frame shared by all the pages: header, footer, and the favorites shared by every page.
+ */
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="fr" className={inter.variable}>
