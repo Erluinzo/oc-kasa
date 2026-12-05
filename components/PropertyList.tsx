@@ -1,12 +1,11 @@
-import PropertyCard from "@/components/PropertyCard";
-import type { Property } from "@/lib/api";
+import PropertyCard, { type CardProperty } from "./PropertyCard";
 import styles from "./PropertyList.module.css";
 
 /**
- * Grid of property cards: 3 columns on a large screen, 1 on a phone.
- * eager: the list is at the top of the page, so the first row of photos loads at once.
+ * Grid of property cards: as many 355px columns as fit the screen (3 on a large screen, 1 on a phone).
+ * @param eager the list is at the top of the page: the first row of photos loads at once
  */
-export default function PropertyList({ properties, eager }: { properties: Property[]; eager?: boolean }) {
+export default function PropertyList({ properties, eager }: { properties: CardProperty[]; eager?: boolean }) {
   return (
     <ul className={styles.list}>
       {properties.map((property, index) => (
@@ -19,6 +18,9 @@ export default function PropertyList({ properties, eager }: { properties: Proper
 /**
  * Grey cards shown while the properties load. Same size as the real cards,
  * so nothing moves when they arrive.
+ * The hidden text "Chargement des logements…" is for screen readers that read the page while it
+ * loads. It comes already written, so most screen readers do not say it by themselves
+ * (role="status" makes them say a change of the text, not the first text).
  */
 export function PropertyListSkeleton() {
   return (

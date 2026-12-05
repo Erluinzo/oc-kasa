@@ -1,10 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { redirect } from "next/navigation";
-import { BackIcon } from "@/components/Icons";
-import button from "@/components/Button.module.css";
-import { getUser } from "@/lib/api";
-import { getToken, readToken } from "@/lib/session";
+import BackLink from "@/components/BackLink";
+import { expiredPath, loginPath } from "@/lib/forms";
+import { getCurrentUser, getToken } from "@/lib/session";
 import AddPropertyForm from "./AddPropertyForm";
 import styles from "./add.module.css";
 
@@ -17,18 +15,18 @@ export const metadata: Metadata = {
  * Add property page (Figma "Page Ajout propriété"). Logged-in users only.
  */
 export default async function AddPropertyPage() {
-  const token = await getToken();
-  if (!token) redirect("/connexion?next=/ajouter-logement");
-  //the name inside the token is the one of the login day: the account has the last one
-  const user = await getUser(token, readToken(token).id);
-  if (!user) redirect("/connexion?next=/ajouter-logement");
+  const here = "/ajouter-logement";
+  if (!(await getToken())) redirect(loginPath(here));
+  //the token has the name from the day of login, the account has the current one.
+  //null: the API refused the token (too old) or the account is deleted: log in again
+  const user = await getCurrentUser();
+  if (!user) redirect(expiredPath(here));
 
   return (
     <main className={styles.main}>
-      <Link href="/" className={`${button.back} ${styles.back}`}>
-        <BackIcon />
+      <BackLink href="/">
         Retour<span className={styles.long}>&nbsp;aux annonces</span>
-      </Link>
+      </BackLink>
       <AddPropertyForm hostName={user.name} />
     </main>
   );

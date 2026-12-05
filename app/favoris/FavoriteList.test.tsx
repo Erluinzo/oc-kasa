@@ -38,18 +38,28 @@ describe("FavoriteList", () => {
     expect(titles).toEqual(["Appartement cosy", "Loft"]);
   });
 
-  it("forgets a saved id that is no longer a property", () => {
+  it("ignores a saved id that is no longer a property", () => {
     localStorage.setItem("kasa-favorites", '["old","b2"]');
     renderPage();
-    expect(screen.getAllByRole("heading")).toHaveLength(1);
+    expect(screen.getAllByRole("heading").map((h) => h.textContent)).toEqual(["Studio de charme"]);
   });
 
   it("takes the card away when its heart is clicked", async () => {
     localStorage.setItem("kasa-favorites", '["a1","b2"]');
     renderPage();
-    await userEvent.click(screen.getByRole("button", { name: "Retirer Appartement cosy des favoris" }));
+    await userEvent.click(screen.getByRole("button", { name: "Favori : Appartement cosy", pressed: true }));
     expect(screen.queryByText("Appartement cosy")).not.toBeInTheDocument();
     expect(screen.getByText("Studio de charme")).toBeInTheDocument();
+    //the focus goes to the next heart, and a screen reader says what happened
+    expect(screen.getByRole("button", { name: "Favori : Studio de charme", pressed: true })).toHaveFocus();
+    expect(screen.getByRole("status")).toHaveTextContent("Logement retiré des favoris : Appartement cosy");
+  });
+
+  it("gives the focus to the link of the empty page when the last card goes", async () => {
+    localStorage.setItem("kasa-favorites", '["a1"]');
+    renderPage();
+    await userEvent.click(screen.getByRole("button", { name: "Favori : Appartement cosy", pressed: true }));
+    expect(screen.getByRole("link", { name: "Voir les logements" })).toHaveFocus();
   });
 
   it("says when there is no favorite", () => {

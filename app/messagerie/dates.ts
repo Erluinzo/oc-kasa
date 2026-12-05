@@ -15,9 +15,10 @@ export function formatTime(iso: string) {
 /**
  * Date in the conversation list: the time for today ("11:04"), else the day ("3 sept.").
  */
-export function formatListDate(iso: string, now = new Date()) {
+export function formatListDate(iso: string) {
   const date = new Date(iso);
-  return longDay.format(date) === longDay.format(now) ? time.format(date) : shortDay.format(date);
+  //same day in French time
+  return longDay.format(date) === longDay.format(new Date()) ? time.format(date) : shortDay.format(date);
 }
 
 /**

@@ -7,6 +7,9 @@
   --white: #ffffff;
   --grey-light: #f5f5f5;
   --grey-dark: #565656;
+  /* not in Figma (#f5f5f5 there): edge of the form fields. WCAG 1.4.11 asks 3:1 to see where a
+     field is; the lightest grey that has it on white (3.1:1) and on light orange (3.0:1) */
+  --grey-border: #929292;
 }
 
 *,

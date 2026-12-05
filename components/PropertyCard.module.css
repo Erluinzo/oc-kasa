@@ -43,9 +43,13 @@
   color: var(--main-red);
 }
 
+/* on the photo the red focus ring alone can be hard to see: white rings inside and outside it */
+.heart:focus-visible {
+  box-shadow: 0 0 0 6px var(--white);
+}
+
 /* Figma "Page favoris": red button, white heart */
-.favorite,
-.favorite:hover {
+.heart[aria-pressed="true"] {
   background: var(--main-red);
   color: var(--white);
 }
@@ -61,10 +65,12 @@
   padding: 16px 24px 24px;
 }
 
+/* title and place written by users: a very long word goes to the next line */
 .text {
   display: flex;
   flex-direction: column;
   gap: 8px;
+  overflow-wrap: anywhere;
 }
 
 .title {

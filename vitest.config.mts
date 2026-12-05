@@ -9,5 +9,7 @@ export default defineConfig({
   test: {
     environment: "jsdom",
     setupFiles: ["./vitest.setup.ts"],
+    //puts back the real functions after each test (vi.spyOn)
+    restoreMocks: true,
   },
 });

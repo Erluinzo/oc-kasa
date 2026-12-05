@@ -2,14 +2,19 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import house from "@/public/about-1.jpg";
 import chalet from "@/public/about-2.jpg";
-import { SITE_URL } from "@/lib/site";
+import { SITE_URL, openGraph } from "@/lib/site";
 import styles from "./about.module.css";
 
+const title = "À propos | Kasa";
+const description =
+  "Kasa met en relation des voyageurs en quête d’authenticité avec des hôtes passionnés. Découvrez notre mission.";
+
 export const metadata: Metadata = {
-  title: "À propos | Kasa",
-  description:
-    "Kasa met en relation des voyageurs en quête d’authenticité avec des hôtes passionnés. Découvrez notre mission.",
+  title,
+  description,
   alternates: { canonical: `${SITE_URL}/a-propos` },
+  //preview when the link is shared (the photo path is completed with metadataBase)
+  openGraph: { ...openGraph, title, description, url: `${SITE_URL}/a-propos`, images: ["/about-1.jpg"] },
 };
 
 /**
@@ -29,7 +34,7 @@ export default function AboutPage() {
           </p>
         </div>
         <div className={`${styles.photo} ${styles.wide}`}>
-          {/* preload: the largest image at the top of the page (LCP) */}
+          {/*preload: the largest image at the top of the page (LCP)*/}
           <Image src={house} alt="" fill sizes="(width < 900px) 100vw, 1115px" preload />
         </div>
       </section>

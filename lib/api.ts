@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 //runs on the Next server only: the back end sends no CORS headers, so the browser cannot call it
 const API_URL = process.env.API_URL ?? "http://localhost:4000";
 
-export type Host = {
+type User = {
   id: number;
   name: string;
   picture: string | null;
@@ -20,7 +20,7 @@ export type Property = {
   price_per_night: number;
   rating_avg: number;
   ratings_count: number;
-  host: Host;
+  host: User;
 };
 
 export type PropertyDetail = Property & {
@@ -30,13 +30,16 @@ export type PropertyDetail = Property & {
 };
 
 /**
- * Calls the Kasa API and returns the JSON answer.
- * No cache: each page load gets fresh data.
- * @param path API path, for example "/api/properties"
- * @throws Error when the API answers with an error status
+ * Sends a request to the Kasa API. No cache: each page load gets fresh data.
+ * An API that does not answer in time gives an error, like an API error (same message for the user).
+ * @param seconds time to wait for the answer: 10 s, more for an image upload
  */
-async function apiFetch<T>(path: string): Promise<T> {
-  const res = await fetch(API_URL + path, { cache: "no-store" });
+function callApi(path: string, init: RequestInit = {}, seconds = 10) {
+  return fetch(API_URL + path, { cache: "no-store", signal: AbortSignal.timeout(seconds * 1000), ...init });
+}
+
+//JSON of an API answer, with the photo addresses inside the site folder (withSiteFolder)
+async function readJson<T>(res: Response, path: string): Promise<T> {
   if (!res.ok) {
     throw new Error(`API error ${res.status} on ${path}`);
   }
@@ -46,96 +49,96 @@ async function apiFetch<T>(path: string): Promise<T> {
 /**
  * JSON.parse helper: photos added with the form come as "/uploads/<file>". The route
  * app/uploads/[file] serves them inside the site folder: "/kasa/uploads/<file>" online.
- * Message texts are left as they are.
+ * Only the photo fields change (cover, picture, pictures), never a text a user wrote.
  */
 function withSiteFolder(key: string, value: unknown) {
-  if (typeof value === "string" && value.startsWith("/uploads/") && key !== "content") {
-    return (process.env.BASE_PATH ?? "") + value;
-  }
+  const addFolder = (url: unknown) =>
+    typeof url === "string" && url.startsWith("/uploads/") ? process.env.BASE_PATH + url : url;
+  if (key === "cover" || key === "picture") return addFolder(value);
+  if (key === "pictures" && Array.isArray(value)) return value.map(addFolder);
   return value;
 }
 
-export type Conversation = {
-  user: Host;
+type Conversation = {
+  user: User;
   last_message: { content: string; created_at: string; from_me: boolean };
   unread: number;
 };
 
-export type Message = {
+type Message = {
   id: number;
   content: string;
   created_at: string;
   from_me: boolean;
-  read: boolean;
 };
 
 /**
  * Calls an API route that needs the user to be logged in (token sent in the header).
  * With a body it is a POST (or the given method), else a GET. The body is sent as JSON.
+ * When the API answers 404 it calls notFound(), which shows the 404 page. In a Server Action
+ * its catch must let it through: unstable_rethrow(err).
  * @returns the JSON answer, or null when the API refuses the token (missing, wrong or too old)
- * Shows the 404 page when the API answers 404.
  * @throws Error when the API answers with another error
  */
 async function authFetch<T>(path: string, token: string, body?: object, method = body ? "POST" : "GET"): Promise<T | null> {
-  const res = await fetch(API_URL + path, {
+  const res = await callApi(path, {
     method,
-    cache: "no-store",
     headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
     body: body && JSON.stringify(body),
   });
   if (res.status === 401) return null;
   //the asked thing does not exist (for example an unknown user): 404 page
   if (res.status === 404) notFound();
-  if (!res.ok) {
-    throw new Error(`API error ${res.status} on ${path}`);
-  }
-  return JSON.parse(await res.text(), withSiteFolder);
+  return readJson<T>(res, path);
 }
 
 /**
  * Gets the list of all properties.
+ * @throws Error when the API answers with an error status or does not answer
  */
-export function getProperties() {
-  return apiFetch<Property[]>("/api/properties");
+export async function getProperties() {
+  const path = "/api/properties";
+  return readJson<Property[]>(await callApi(path), path);
 }
 
 /**
- * Gets one property with its pictures, equipments and tags.
- * @param id property id, for example "c67ab8a7"
- */
-export function getProperty(id: string) {
-  return apiFetch<PropertyDetail>(`/api/properties/${encodeURIComponent(id)}`);
-}
-
-/**
- * Finds a property by its slug ("appartement-cosy"): the API gives details by id only,
- * so the id is taken from the list. Returns null when no property has this slug.
+ * Finds a property with its pictures, equipments and tags by its slug ("appartement-cosy"):
+ * the API gives details by id only, so the id is taken from the list.
  * cache(): the page and its metadata ask for the same property, the API is called once.
+ * @returns null when no property has this slug (or it was deleted just after the list was read)
  */
 export const getPropertyBySlug = cache(async (slug: string) => {
   const property = (await getProperties()).find((item) => item.slug === slug);
-  return property ? getProperty(property.id) : null;
+  if (!property) return null;
+  const path = `/api/properties/${encodeURIComponent(property.id)}`;
+  const res = await callApi(path);
+  if (res.status === 404) return null;
+  return readJson<PropertyDetail>(res, path);
 });
+
+/**
+ * Sends a login or sign-up form to the API and returns the login token (JWT).
+ * @param refused statuses that mean "wrong values": then it returns null
+ * @throws Error when the API answers with another error
+ */
+async function getLoginToken(path: string, body: object, refused: number[]) {
+  const res = await callApi(path, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  if (refused.includes(res.status)) return null;
+  return (await readJson<{ token: string }>(res, path)).token;
+}
 
 /**
  * Logs in with an email and a password.
  * @returns the login token (JWT), or null when the email or the password is wrong
  * @throws Error when the API answers with another error
  */
-export async function login(email: string, password: string) {
-  const res = await fetch(`${API_URL}/auth/login`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ email, password }),
-    cache: "no-store",
-  });
+export function login(email: string, password: string) {
   //400: a field is empty, 401: wrong email or password
-  if (res.status === 400 || res.status === 401) return null;
-  if (!res.ok) {
-    throw new Error(`API error ${res.status} on /auth/login`);
-  }
-  const data: { token: string } = await res.json();
-  return data.token;
+  return getLoginToken("/auth/login", { email, password }, [400, 401]);
 }
 
 /**
@@ -143,19 +146,8 @@ export async function login(email: string, password: string) {
  * @returns the token, or null when an account already uses this email
  * @throws Error when the API answers with another error
  */
-export async function register(name: string, email: string, password: string) {
-  const res = await fetch(`${API_URL}/auth/register`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ name, email, password }),
-    cache: "no-store",
-  });
-  if (res.status === 409) return null;
-  if (!res.ok) {
-    throw new Error(`API error ${res.status} on /auth/register`);
-  }
-  const data: { token: string } = await res.json();
-  return data.token;
+export function register(name: string, email: string, password: string) {
+  return getLoginToken("/auth/register", { name, email, password }, [409]);
 }
 
 /**
@@ -173,7 +165,7 @@ export function getConversations(token: string) {
  * @returns the conversation, or null when the token is refused
  */
 export function getConversation(token: string, userId: number) {
-  return authFetch<{ user: Host; messages: Message[] }>(`/api/messages/${userId}`, token);
+  return authFetch<{ user: User; messages: Message[] }>(`/api/messages/${userId}`, token);
 }
 
 /**
@@ -186,11 +178,17 @@ export function sendMessage(token: string, userId: number, content: string) {
 }
 
 /**
- * Gets a user (only the logged-in user, or any user for an admin).
- * @returns the user, or null when the token is refused
+ * Gets the logged-in user (an admin can get any user). Also tells if the login is still good.
+ * @param id user id written inside the token
+ * @returns the user, or null when the user is logged out: token refused, or account deleted
+ * (its token still works until it is too old, but the API answers 404)
+ * @throws Error when the API answers with another error
  */
-export function getUser(token: string, id: number) {
-  return authFetch<Host>(`/api/users/${id}`, token);
+export async function getUser(token: string, id: number) {
+  const path = `/api/users/${id}`;
+  const res = await callApi(path, { headers: { Authorization: `Bearer ${token}` } });
+  if (res.status === 401 || res.status === 404) return null;
+  return readJson<User>(res, path);
 }
 
 /**
@@ -198,30 +196,24 @@ export function getUser(token: string, id: number) {
  * @returns the changed user, or null when the token is refused
  */
 export function updateUser(token: string, id: number, changes: { name: string; picture?: string }) {
-  return authFetch<Host>(`/api/users/${id}`, token, changes, "PATCH");
+  return authFetch<User>(`/api/users/${id}`, token, changes, "PATCH");
 }
 
 /**
  * Sends an image to the API, which keeps it in its "uploads" folder.
+ * The image type must be checked first (IMAGE_TYPES in lib/images.ts).
  * @returns its address as the API saves it ("/uploads/<file>"), or null when the token is refused
  */
 export async function uploadImage(token: string, image: File) {
   const body = new FormData();
   body.append("file", image);
-  const res = await fetch(`${API_URL}/api/uploads/image`, {
-    method: "POST",
-    headers: { Authorization: `Bearer ${token}` },
-    body,
-  });
+  const path = "/api/uploads/image";
+  const res = await callApi(path, { method: "POST", headers: { Authorization: `Bearer ${token}` }, body }, 60);
   if (res.status === 401) return null;
-  if (!res.ok) {
-    throw new Error(`API error ${res.status} on /api/uploads/image`);
-  }
-  const data: { url: string } = await res.json();
-  return data.url;
+  return (await readJson<{ url: string }>(res, path)).url;
 }
 
-export type NewProperty = {
+type NewProperty = {
   title: string;
   description: string;
   cover: string;
@@ -244,7 +236,10 @@ export function createProperty(token: string, property: NewProperty) {
 /**
  * Gets an image added with the form, from the API (the API is not public online).
  * @param file file name, for example "1764612345-a1b2c3d4.jpg"
+ * @param signal stops the download: when the answer is not used, or when the API is too slow
+ * to start answering. No fixed time limit here: the image is sent on to the browser while it
+ * comes, and a slow phone can take longer than 10 s
  */
-export function getUpload(file: string) {
-  return fetch(`${API_URL}/uploads/${encodeURIComponent(file)}`, { cache: "no-store" });
+export function getUpload(file: string, signal: AbortSignal) {
+  return callApi(`/uploads/${encodeURIComponent(file)}`, { signal });
 }

@@ -57,6 +57,12 @@
   background: var(--dark-orange);
 }
 
+/* on a photo the red focus ring alone can be hard to see: white rings inside and outside it */
+.arrow:focus-visible,
+.thumbButton:focus-visible {
+  box-shadow: 0 0 0 6px var(--white);
+}
+
 .previous {
   left: 8px;
 }

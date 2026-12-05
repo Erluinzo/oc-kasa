@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import { getProperties } from "@/lib/api";
+import { SITE_URL } from "@/lib/site";
 import FavoriteList from "./FavoriteList";
 import styles from "./favorites.module.css";
 
 export const metadata: Metadata = {
   title: "Vos favoris | Kasa",
   description: "Les logements que vous avez aimés sur Kasa.",
+  alternates: { canonical: `${SITE_URL}/favoris` },
 };
 
 /**
@@ -13,7 +15,15 @@ export const metadata: Metadata = {
  * the browser keeps only the favorite ones (their ids are in localStorage).
  */
 export default async function FavoritesPage() {
-  const properties = await getProperties();
+  //only what the cards show: the whole properties (descriptions, hosts) would make the page heavier
+  const properties = (await getProperties()).map(({ id, slug, title, cover, location, price_per_night }) => ({
+    id,
+    slug,
+    title,
+    cover,
+    location,
+    price_per_night,
+  }));
 
   return (
     <main className={styles.main}>

@@ -30,7 +30,7 @@
 }
 
 .title {
-  color: #000000;
+  color: var(--black);
   font-size: 24px;
   font-weight: 500;
 }
@@ -67,6 +67,14 @@
 
 .big {
   padding: 79px;
+}
+
+/* just above 900px the cards are narrower than in Figma: less side space, so the 2 columns
+   of equipments (292px) stay inside their card */
+@media (900px <= width < 1000px) {
+  .big {
+    padding-inline: 40px;
+  }
 }
 
 /* desktop places the cards; mobile shows them in the page order */
@@ -114,7 +122,7 @@
 .input {
   height: 40px;
   padding: 0 10px;
-  border: 1px solid var(--grey-light);
+  border: 1px solid var(--grey-border);
   border-radius: 4px;
   background: var(--white);
   color: var(--black);
@@ -131,6 +139,12 @@
 .input:user-invalid,
 .pick:has(input:user-invalid) .file {
   border-color: var(--main-red);
+}
+
+/* no equipment chosen: a red ring on every box */
+.group:has(input:user-invalid) .check input {
+  outline: 1px solid var(--main-red);
+  outline-offset: 1px;
 }
 
 .textarea {
@@ -247,6 +261,11 @@
   color: var(--white);
 }
 
+/* written by the user: a long word goes to the next line */
+.custom {
+  overflow-wrap: anywhere;
+}
+
 .tag[aria-pressed="true"]:hover,
 .custom:hover {
   background: var(--dark-orange);
@@ -297,6 +316,16 @@
   text-overflow: ellipsis;
 }
 
+/* small preview of the chosen image, before its name */
+.preview {
+  width: 28px;
+  height: 28px;
+  margin-right: 8px;
+  vertical-align: middle;
+  object-fit: cover;
+  border-radius: 2px;
+}
+
 .pick:hover .plus {
   background: var(--dark-orange);
 }
@@ -319,6 +348,13 @@
 
 .more:hover {
   text-decoration: underline;
+}
+
+/* the photo or tag list is full */
+.more[aria-disabled="true"] {
+  color: var(--grey-dark);
+  text-decoration: none;
+  cursor: default;
 }
 
 /* small phones: the 2 columns do not fit, one list */

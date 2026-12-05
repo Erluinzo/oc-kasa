@@ -37,6 +37,13 @@
   background: var(--white);
 }
 
+/* texts written by users: a very long word (a link) goes to the next line instead of
+   making the page wider */
+.info,
+.host {
+  overflow-wrap: anywhere;
+}
+
 .info {
   grid-area: info;
   display: flex;
@@ -135,15 +142,9 @@
   font-size: 16px;
 }
 
-.hostPhoto {
-  flex-shrink: 0;
-  width: 81px;
-  height: 82px;
-  overflow: hidden;
-  border-radius: 10px;
-}
-
 .rating {
+  /* a long host name shrinks, not the rating */
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   gap: 4px;

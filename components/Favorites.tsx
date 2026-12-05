@@ -4,15 +4,23 @@ import { createContext, useContext, useSyncExternalStore, type ReactNode } from 
 
 const KEY = "kasa-favorites";
 const listeners = new Set<() => void>();
+//last problem written in the console (see logOnce)
+let lastError = "";
 
 type FavoritesValue = {
   favorites: string[];
-  //false while the page is drawn on the server (no localStorage there)
+  //false on the server and during the first render in the browser (localStorage not read yet)
   loaded: boolean;
   toggleFavorite: (id: string) => void;
 };
 
 const FavoritesContext = createContext<FavoritesValue | null>(null);
+
+//React reads the storage on every render: the same problem is written once in the console
+function logOnce(err: unknown) {
+  if (String(err) !== lastError) console.log(err);
+  lastError = String(err);
+}
 
 //React calls it to know when the saved list changes (in this tab, or in another tab with "storage")
 function subscribe(listener: () => void) {
@@ -30,7 +38,7 @@ function getSnapshot() {
     return localStorage.getItem(KEY) ?? "[]";
   } catch (err) {
     //storage can be blocked (private window, browser settings)
-    console.log(err);
+    logOnce(err);
     return "[]";
   }
 }
@@ -40,13 +48,14 @@ function getServerSnapshot() {
   return null;
 }
 
+//saved text → list of ids; drops what is not a string id
 function parse(saved: string): string[] {
   try {
     const list = JSON.parse(saved);
     return Array.isArray(list) ? list.filter((id) => typeof id === "string") : [];
   } catch (err) {
     //broken text in the storage: start again with no favorite
-    console.log(err);
+    logOnce(err);
     return [];
   }
 }
@@ -74,7 +83,7 @@ export function FavoritesProvider({ children }: { children: ReactNode }) {
 }
 
 /**
- * Gives the favorite ids, if they are read yet, and the function to add or remove one.
+ * Gives the favorite ids (once they are read) and the function to add or remove one.
  * Only works inside FavoritesProvider.
  */
 export function useFavorites() {

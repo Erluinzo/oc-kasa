@@ -47,6 +47,13 @@
   color: var(--grey-dark);
 }
 
+/* names written by users: a very long word goes to the next line */
+.empty,
+.name,
+.author {
+  overflow-wrap: anywhere;
+}
+
 .conversations {
   display: flex;
   flex-direction: column;
@@ -68,28 +75,15 @@
   background: var(--light-orange);
 }
 
-.avatar {
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  object-fit: cover;
-  background: var(--grey-light);
-  color: var(--grey-dark);
-  font-weight: 500;
+/* not in Figma: the light orange alone is too close to white (1.02:1), this red line marks the
+   open conversation (WCAG 1.4.11, 3:1) */
+.conversation[aria-current="page"] {
+  box-shadow: inset 2px 0 0 var(--main-red);
 }
 
-.large {
-  width: 45px;
-  height: 45px;
-  border-radius: 5.5px;
-}
-
-.small {
-  width: 28px;
-  height: 28px;
-  border-radius: 6px;
-  font-size: 12px;
+/* focus ring inside the row: on mobile the rows touch the screen sides */
+.conversation:focus-visible {
+  outline-offset: -2px;
 }
 
 .summary {
@@ -209,6 +203,12 @@
   font-size: 8px;
 }
 
+/* a long name shrinks, not the dot and the time */
+.author time,
+.separator {
+  flex-shrink: 0;
+}
+
 .separator {
   width: 4px;
   height: 4px;
@@ -250,7 +250,7 @@
   width: 100%;
   height: 95px;
   padding: 15px 56px 15px 15px;
-  border: 1px solid var(--grey-light);
+  border: 1px solid var(--grey-border);
   border-radius: 10px;
   background: var(--white);
   color: var(--black);
@@ -342,6 +342,13 @@
     display: none;
   }
 
+  /* the open conversation fills the screen under the menu (85px): the messages scroll
+     inside it and start at the newest one (column-reverse), the box to write stays visible */
+  .box.open {
+    height: calc(100dvh - 85px);
+    min-height: 360px;
+  }
+
   .threadBack {
     display: block;
     padding: 16px 8px;
@@ -351,12 +358,6 @@
 
   .scroller {
     padding: 40px 8px;
-  }
-
-  /* stays at the bottom of the screen while the messages scroll */
-  .composer {
-    position: sticky;
-    bottom: 0;
   }
 
   .field {

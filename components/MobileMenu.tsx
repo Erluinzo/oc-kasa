@@ -1,12 +1,13 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef, type MouseEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { logOut } from "@/app/actions";
-import { CloseIcon, MenuIcon } from "@/components/Icons";
-import button from "./Button.module.css";
 import picto from "@/public/logo-picto.svg";
+import button from "./Button.module.css";
+import { CloseIcon, MenuIcon } from "./Icons";
+import NavLink from "./NavLink";
 import styles from "./MobileMenu.module.css";
 
 const LINKS = [
@@ -21,13 +22,29 @@ const LINKS = [
  * Client component: it opens and closes the menu.
  * A native modal <dialog> keeps the focus inside, closes with Escape
  * and gives the focus back to the menu button.
- * loggedIn: adds the "Se déconnecter" line.
+ * The buttons also have HTML "invoker commands" (command, commandfor): the browser opens and
+ * closes the menu by itself, even before the JavaScript is loaded. Once it is loaded, onClick
+ * does it (also for browsers without commands) and cancels the command (preventDefault), so it
+ * is not done twice. The attributes are spread: React passes them on, its types do not know
+ * them yet.
+ * @param loggedIn adds the "Se déconnecter" line
  */
 export default function MobileMenu({ loggedIn }: { loggedIn: boolean }) {
   const dialog = useRef<HTMLDialogElement>(null);
 
+  //from 900px this menu is hidden (desktop menu): an open modal would leave the page blocked,
+  //for example when a tablet turns to landscape. Same width as Header.module.css
+  useEffect(() => {
+    const desktop = window.matchMedia("(width >= 900px)");
+    const close = () => {
+      if (desktop.matches) dialog.current?.close();
+    };
+    desktop.addEventListener("change", close);
+    return () => desktop.removeEventListener("change", close);
+  }, []);
+
   //a link (or logout) click changes the page without reloading it, so the menu must be closed by hand
-  function closeOnLink(event: React.MouseEvent) {
+  function closeOnLink(event: MouseEvent) {
     if ((event.target as HTMLElement).closest("a, button[type=submit]")) dialog.current?.close();
   }
 
@@ -38,11 +55,16 @@ export default function MobileMenu({ loggedIn }: { loggedIn: boolean }) {
         className={styles.toggle}
         aria-label="Ouvrir le menu"
         aria-haspopup="dialog"
-        onClick={() => dialog.current?.showModal()}
+        aria-controls="mobile-menu"
+        {...{ command: "show-modal", commandfor: "mobile-menu" }}
+        onClick={(event) => {
+          event.preventDefault();
+          dialog.current?.showModal();
+        }}
       >
         <MenuIcon />
       </button>
-      <dialog ref={dialog} className={styles.menu} aria-label="Menu" onClick={closeOnLink}>
+      <dialog ref={dialog} id="mobile-menu" className={styles.menu} aria-label="Menu" onClick={closeOnLink}>
         <div className={styles.top}>
           <Link href="/">
             <Image src={picto} alt="Kasa, accueil" width={46} height={53} />
@@ -52,7 +74,11 @@ export default function MobileMenu({ loggedIn }: { loggedIn: boolean }) {
             className={styles.close}
             aria-label="Fermer le menu"
             autoFocus
-            onClick={() => dialog.current?.close()}
+            {...{ command: "close", commandfor: "mobile-menu" }}
+            onClick={(event) => {
+              event.preventDefault();
+              dialog.current?.close();
+            }}
           >
             <CloseIcon />
           </button>
@@ -61,9 +87,9 @@ export default function MobileMenu({ loggedIn }: { loggedIn: boolean }) {
           <ul className={styles.links}>
             {LINKS.map((link) => (
               <li key={link.href}>
-                <Link href={link.href} className={styles.link}>
+                <NavLink href={link.href} className={styles.link}>
                   {link.label}
-                </Link>
+                </NavLink>
               </li>
             ))}
             {loggedIn && (
@@ -77,9 +103,9 @@ export default function MobileMenu({ loggedIn }: { loggedIn: boolean }) {
             )}
           </ul>
         </nav>
-        <Link href="/ajouter-logement" className={`${button.button} ${styles.add}`}>
+        <NavLink href="/ajouter-logement" className={`${button.button} ${styles.add}`}>
           Ajouter un logement
-        </Link>
+        </NavLink>
       </dialog>
     </>
   );

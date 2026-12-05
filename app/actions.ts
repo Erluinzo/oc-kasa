@@ -1,6 +1,6 @@
 "use server";
 
-import { redirect } from "next/navigation";
+import { actionRedirect } from "@/lib/forms";
 import { deleteToken } from "@/lib/session";
 
 /**
@@ -8,5 +8,5 @@ import { deleteToken } from "@/lib/session";
  */
 export async function logOut() {
   await deleteToken();
-  redirect("/");
+  return actionRedirect("/");
 }

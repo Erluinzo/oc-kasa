@@ -3,19 +3,26 @@
 import { useActionState } from "react";
 import Link from "next/link";
 import button from "@/components/Button.module.css";
+import { MAX_EMAIL, MAX_NAME, MIN_PASSWORD } from "@/lib/limits";
+import { useErrorFocus } from "@/lib/useErrorFocus";
 import { signUp } from "./actions";
 import styles from "../account.module.css";
 
 /**
  * Sign-up form (last name, first name, email, password, terms). The browser checks the
- * fields first, the server checks them again (signUp action); errors are read aloud (role="alert").
+ * fields first, the server checks them again (signUp action); an error gets the focus (read aloud).
+ * @param next page to open after sign-up, also given to the login link
  */
-export default function SignUpForm() {
+export default function SignUpForm({ next }: { next?: string }) {
   const [state, formAction, pending] = useActionState(signUp, null);
-  const describedBy = state ? "signup-error" : undefined;
+  //hidden while sending: shown again after each try, so the same error is read again
+  const showError = state !== null && !pending;
+  const describedBy = showError ? "signup-error" : undefined;
+  const error = useErrorFocus(showError ? state.error : null);
 
   return (
     <form action={formAction} className={styles.form}>
+      <input type="hidden" name="next" value={next ?? ""} />
       <div className={styles.fields}>
         <div className={styles.field}>
           <label htmlFor="lastName" className={styles.label}>
@@ -26,7 +33,7 @@ export default function SignUpForm() {
             name="lastName"
             autoComplete="family-name"
             required
-            maxLength={50}
+            maxLength={MAX_NAME}
             //React empties the form after sending it: the values typed come back from the action
             defaultValue={state?.lastName}
             aria-describedby={describedBy}
@@ -42,7 +49,7 @@ export default function SignUpForm() {
             name="firstName"
             autoComplete="given-name"
             required
-            maxLength={50}
+            maxLength={MAX_NAME}
             defaultValue={state?.firstName}
             aria-describedby={describedBy}
             className={styles.input}
@@ -57,6 +64,7 @@ export default function SignUpForm() {
             name="email"
             type="email"
             autoComplete="email"
+            maxLength={MAX_EMAIL}
             required
             defaultValue={state?.email}
             aria-invalid={state?.emailTaken || undefined}
@@ -74,21 +82,21 @@ export default function SignUpForm() {
             type="password"
             autoComplete="new-password"
             required
-            minLength={6}
-            aria-describedby={state ? "password-hint signup-error" : "password-hint"}
+            minLength={MIN_PASSWORD}
+            aria-describedby={showError ? "password-hint signup-error" : "password-hint"}
             className={styles.input}
           />
           <p id="password-hint" className={styles.hint}>
-            Au moins 6 caractères
+            Au moins {MIN_PASSWORD} caractères
           </p>
         </div>
         <label className={styles.terms}>
-          {/* the form could only be sent with the box checked: keep it checked after an error */}
+          {/*the form could only be sent with the box checked: keep it checked after an error*/}
           <input type="checkbox" name="terms" required defaultChecked={state !== null} />
           J’accepte les conditions générales d’utilisation
         </label>
-        {state && (
-          <p id="signup-error" role="alert" className={styles.error}>
+        {showError && (
+          <p id="signup-error" tabIndex={-1} ref={error} autoFocus className={styles.error}>
             {state.error}
           </p>
         )}
@@ -97,7 +105,7 @@ export default function SignUpForm() {
         <button type="submit" className={`${button.button} ${styles.submit}`} disabled={pending}>
           {pending ? "Inscription…" : "S’inscrire"}
         </button>
-        <Link href="/connexion" className={styles.switch}>
+        <Link href={next ? `/connexion?next=${encodeURIComponent(next)}` : "/connexion"} className={styles.switch}>
           Déjà membre ? Se connecter
         </Link>
       </div>

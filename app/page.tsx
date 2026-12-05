@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { getImageProps } from "next/image";
 import PropertyList, { PropertyListSkeleton } from "@/components/PropertyList";
 import { getProperties } from "@/lib/api";
-import { SITE_URL } from "@/lib/site";
+import { SITE_DESCRIPTION, SITE_URL, openGraph } from "@/lib/site";
 import hero from "@/public/hero.jpg";
 import heroMobile from "@/public/hero-mobile.jpg";
 import styles from "./home.module.css";
@@ -20,6 +20,8 @@ async function Properties() {
 export const metadata: Metadata = {
   //the one address search engines should keep for this page (without "?..." or a last "/")
   alternates: { canonical: SITE_URL },
+  //preview when the link is shared. A path is completed with metadataBase: "https://nx-lab.com/kasa/hero.jpg"
+  openGraph: { ...openGraph, description: SITE_DESCRIPTION, url: SITE_URL, images: ["/hero.jpg"] },
 };
 
 /**
@@ -45,7 +47,7 @@ export default function Home() {
           soin par nos hôtes.
         </p>
         <div className={styles.photo}>
-          {/* decorative photo: empty alt */}
+          {/*decorative photo: empty alt*/}
           <picture>
             <source
               media="(width < 520px)"
@@ -59,7 +61,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* id: the 404 page "Logements" button comes here */}
+      {/*id: the "Logements" button of the 404 page and the link of the empty favorites page come here*/}
       <div id="logements">
         <Suspense fallback={<PropertyListSkeleton />}>
           <Properties />

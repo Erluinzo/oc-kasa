@@ -38,11 +38,24 @@ describe("Carousel", () => {
   });
 
   it("shows the photo of the small photo that is clicked", async () => {
-    render(<Carousel pictures={pictures} title="Loft" />);
+    const { container } = render(<Carousel pictures={pictures} title="Loft" />);
     const thumb = screen.getByRole("button", { name: "Voir la photo 4" });
     await userEvent.click(thumb);
     expect(shownPhoto()).toBe("Loft, photo 4");
     expect(thumb).toHaveAttribute("aria-current", "true");
+    //the shown slide, and only this one, has the class that makes it visible (fade in)
+    expect(screen.getByRole("img").parentElement?.className).toMatch(/active/);
+    expect(container.querySelectorAll('[class*="active"]')).toHaveLength(1);
+  });
+
+  it("puts in the page only the shown photos and their neighbours", async () => {
+    const { container } = render(<Carousel pictures={pictures} title="Loft" />);
+    const photos = () => [...container.querySelectorAll('img[alt^="Loft"]')].map((img) => img.getAttribute("alt"));
+    //photo 1, its next one (2) and its previous one (5, the loop)
+    expect(photos()).toEqual(["Loft, photo 1", "Loft, photo 2", "Loft, photo 5"]);
+    await userEvent.click(screen.getByRole("button", { name: "Photo suivante" }));
+    //photo 1 stays (it fades out), photo 3 comes as the next one; photo 4 is still not loaded
+    expect(photos()).toEqual(["Loft, photo 1", "Loft, photo 2", "Loft, photo 3", "Loft, photo 5"]);
   });
 
   it("works with the keyboard", async () => {
@@ -63,7 +76,14 @@ describe("Carousel", () => {
 
   it("shows at most 4 small photos", () => {
     render(<Carousel pictures={[...pictures, "/photo-6.jpg"]} title="Loft" />);
-    expect(screen.getAllByRole("button", { name: /^Voir la photo/ })).toHaveLength(4);
+    const thumbs = screen.getAllByRole("button", { name: /^Voir la photo/ });
+    //photos 2 to 5 (the first one is the big photo, the 6th is only in the carousel)
+    expect(thumbs.map((thumb) => thumb.getAttribute("aria-label"))).toEqual([
+      "Voir la photo 2",
+      "Voir la photo 3",
+      "Voir la photo 4",
+      "Voir la photo 5",
+    ]);
   });
 
   it("has no arrows, no counter and no small photos with one photo", () => {

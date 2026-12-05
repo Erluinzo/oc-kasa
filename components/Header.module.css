@@ -16,6 +16,12 @@
   box-shadow: 0 4px 4px rgba(182, 182, 182, 0.05);
 }
 
+/* not in Figma: the logout icon makes the right group 33px wider. Less space around the logo
+   keeps everything inside the 100px side padding */
+.loggedIn {
+  gap: 32px;
+}
+
 .group {
   display: flex;
   align-items: center;
@@ -31,6 +37,8 @@
 /* bold red copy shown on hover, centered on the normal text: the bold text is wider,
    but the links keep their Figma width and do not move. "/ ''" hides it from screen readers */
 .link::after {
+  /* older browsers do not know the "/" form and ignore that line: they use this one */
+  content: attr(data-text);
   content: attr(data-text) / "";
   position: absolute;
   top: 0;

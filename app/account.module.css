@@ -83,7 +83,7 @@
 .input {
   height: 40px;
   padding: 0 10px;
-  border: 1px solid var(--grey-light);
+  border: 1px solid var(--grey-border);
   border-radius: 4px;
   background: var(--white);
   color: var(--black);
